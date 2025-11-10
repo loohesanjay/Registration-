@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form with Validation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 350px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .error-message {
+            color: #d9534f; /* Red */
+            font-size: 0.85em;
+            margin-top: 5px;
+            min-height: 18px; /* Reserve space for error message */
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #5cb85c; /* Green */
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #4cae4c;
+        }
+        #global-message {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #337ab7;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h2>User Registration</h2>
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username">
+                <div class="error-message" id="error-username"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email">
+                <div class="error-message" id="error-email"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password">
+                <div class="error-message" id="error-password"></div>
+            </div>
+
+            <button type="submit">Register</button>
+        </form>
+        <p id="global-message"></p>
+    </div>
+
+    <script>
+        const form = document.getElementById('registrationForm');
+        const globalMessage = document.getElementById('global-message');
+
+        // Simple regex for email validation (can be more complex)
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        /**
+         * Clears all existing error messages on the form.
+         */
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => el.innerText = '');
+            globalMessage.innerText = '';
+        }
+
+        /**
+         * Main function to handle form submission and validation.
+         * @param {Event} event - The form submission event.
+         */
+        function validateForm(event) {
+            event.preventDefault(); // Stop form from submitting normally
+            clearErrors(); // Clear old errors
+
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            try {
+                // 1. Validation for empty fields
+                if (!username) {
+                    // Custom error message for specific field
+                    throw { field: 'username', message: 'Username is required.' };
+                }
+                if (!email) {
+                    throw { field: 'email', message: 'Email address is required.' };
+                }
+                if (!password) {
+                    throw { field: 'password', message: 'Password is required.' };
+                }
+
+                // 2. Validation for email format
+                if (!emailRegex.test(email)) {
+                    throw { field: 'email', message: 'Invalid email format (e.g., user@example.com).' };
+                }
+
+                // If all checks pass, execution reaches here (Success)
+                globalMessage.innerText = '✅ Registration successful!';
+                console.log('User Registered:', { username, email });
+                form.reset(); // Optionally clear the form
+                
+            } catch (error) {
+                // Execution jumps here if any 'throw' statement is hit
+                if (error.field) {
+                    // Display the specific error message below the field
+                    document.getElementById(`error-${error.field}`).innerText = error.message;
+                } else {
+                    // Display a generic error message
+                    globalMessage.innerText = `❌ Error: An unexpected validation error occurred.`;
+                }
+                console.error('Validation Error:', error);
+            }
+        }
+
+        form.addEventListener('submit', validateForm);
+    </script>
+
+</body>
+</html>
